@@ -7,7 +7,7 @@ ROVER_MODES = {
     5: "LOITER",
     10: "AUTO",
     11: "RTL",
-    15: "GUIDED"
+    15: "GUIDED",
 }
 
 DARK_THEME_STYLESHEET = """
