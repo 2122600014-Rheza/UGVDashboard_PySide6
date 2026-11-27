@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from config import DARK_THEME_STYLESHEET
+from flight_instruments import ArtificialHorizonWidget, CompassWidget
 from map_template import HTML_MAP_TEMPLATE
 from mavlink_worker import MavlinkWorker
 
@@ -176,15 +177,33 @@ class MainWindow(QMainWindow):
         gps_box.setLayout(gps_layout)
         dash_layout.addWidget(gps_box, 2, 0)
 
-        # CARD 6: ATTITUDE & HEALTH SYSTEM
-        sys_box = QGroupBox("ORIENTATION SYSTEM HEALTH")
+        # CARD 6: ATTITUDE & HEALTH SYSTEM (WITH INSTRUMENTS)
+        sys_box = QGroupBox("ORIENTATION & FLIGHT INSTRUMENTS")
         sys_layout = QVBoxLayout()
+
+        # Layout Horisontal untuk Visual Gauges
+        gauges_layout = QHBoxLayout()
+
+        # Instansiasi Widget Horizon & Kompas
+        self.horizon_widget = ArtificialHorizonWidget()
+        self.compass_widget = CompassWidget()
+
+        gauges_layout.addWidget(self.horizon_widget)
+        gauges_layout.addWidget(self.compass_widget)
+        sys_layout.addLayout(gauges_layout)
+
+        # Label Informasi Teks Status
         self.lbl_attitude = QLabel("Roll: 0.00° | Pitch: 0.00° | Yaw: 0.00°")
+        self.lbl_attitude.setAlignment(Qt.AlignCenter)  # type: ignore
+        self.lbl_attitude.setStyleSheet("font-weight: bold; color: #8ebade;")
+
         self.lbl_heartbeat = QLabel("Heartbeat: Inactive")
         self.lbl_comm_drop = QLabel("Packet Loss: 0.0 %")
+
         sys_layout.addWidget(self.lbl_attitude)
         sys_layout.addWidget(self.lbl_heartbeat)
         sys_layout.addWidget(self.lbl_comm_drop)
+
         sys_box.setLayout(sys_layout)
         dash_layout.addWidget(sys_box, 2, 1)
 
@@ -375,14 +394,22 @@ class MainWindow(QMainWindow):
                 js_code = f"updateLocation({lat}, {lon});"
                 self.web_map_view.page().runJavaScript(js_code)
 
+        # 6. ATTITUDE & HEADING DATA UPDATE
         elif msg_type == "ATTITUDE":
             r = data.get("roll", 0.0)
             p = data.get("pitch", 0.0)
             y = data.get("yaw", 0.0)
 
+            # Format Yaw ke rentang 0-360 derajat untuk Kompas
+            heading = y if y >= 0 else (360.0 + y)
+
             self.lbl_attitude.setText(
-                f"Roll: {r:.2f}° | Pitch: {p:.2f}° | Yaw: {y:.2f}°"
+                f"Roll: {r:.2f}° | Pitch: {p:.2f}° | Yaw: {heading:.2f}°"
             )
+
+            # Update visual dial instrumen real-time
+            self.horizon_widget.set_attitude(roll=r, pitch=p)
+            self.compass_widget.set_heading(heading=heading)
 
     def closeEvent(self, event):
         if self.mav_worker and self.mav_worker.isRunning():
