@@ -147,7 +147,7 @@ class CompassWidget(QWidget):
                     int(-radius + 20),
                     20,
                     15,
-                    Qt.AlignCenter,
+                    Qt.AlignCenter,  # type: ignore
                     cardinals[deg],  # type: ignore
                 )
                 painter.setPen(QPen(QColor("#d98729"), 2))
