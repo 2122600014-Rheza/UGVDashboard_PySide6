@@ -124,15 +124,15 @@ class MainWindow(QMainWindow):
         dash_layout.addWidget(speed_box, 0, 1)
 
         # CARD 3: MOTOR PWM SIGNALS
-        pwm_box = QGroupBox("MOTOR PWM SIGNALS (CH1 CH3)")
+        pwm_box = QGroupBox("MOTOR PWM SIGNALS (CH7 CH8)")
         pwm_layout = QVBoxLayout()
-        self.lbl_pwm_ch1 = QLabel("Motor Kiri (CH1): 1500 µs [NETRAL]")
+        self.lbl_pwm_ch1 = QLabel("Motor Kiri (CH7): 1500 µs [NETRAL]")
         self.progress_pwm_ch1 = QProgressBar()
         self.progress_pwm_ch1.setRange(1000, 2000)
         self.progress_pwm_ch1.setValue(1500)
         self.progress_pwm_ch1.setFormat("%v µs")
 
-        self.lbl_pwm_ch3 = QLabel("Motor Kanan (CH3): 1500 µs [NETRAL]")
+        self.lbl_pwm_ch3 = QLabel("Motor Kanan (CH8): 1500 µs [NETRAL]")
         self.progress_pwm_ch3 = QProgressBar()
         self.progress_pwm_ch3.setRange(1000, 2000)
         self.progress_pwm_ch3.setValue(1500)
@@ -333,15 +333,15 @@ class MainWindow(QMainWindow):
             self.lbl_speed_unit.setText(f"m/s  ({v_kmh:.1f} km/h)")
 
         elif msg_type == "MOTOR_PWM":
-            pwm1 = data.get("pwm_ch1", 1500)
-            pwm3 = data.get("pwm_ch3", 1500)
+            pwm1 = data.get("pwm_ch7", 1500)
+            pwm3 = data.get("pwm_ch8", 1500)
 
             state1 = "MAJU" if pwm1 > 1530 else ("MUNDUR" if pwm1 < 1470 else "NETRAL")
-            self.lbl_pwm_ch1.setText(f"Motor Kiri (CH1): {pwm1} µs [{state1}]")
+            self.lbl_pwm_ch1.setText(f"Motor Kiri (CH7): {pwm1} µs [{state1}]")
             self.progress_pwm_ch1.setValue(pwm1)
 
             state3 = "MAJU" if pwm3 > 1530 else ("MUNDUR" if pwm3 < 1470 else "NETRAL")
-            self.lbl_pwm_ch3.setText(f"Motor Kanan (CH3): {pwm3} µs [{state3}]")
+            self.lbl_pwm_ch3.setText(f"Motor Kanan (CH8): {pwm3} µs [{state3}]")
             self.progress_pwm_ch3.setValue(pwm3)
 
         elif msg_type == "BMS":

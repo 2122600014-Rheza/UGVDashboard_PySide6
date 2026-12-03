@@ -110,8 +110,8 @@ class MavlinkWorker(QThread):
                         self.telemetry_received.emit({"type": "SPEED", "data": data})
 
                     elif msg_type == "SERVO_OUTPUT_RAW":
-                        data["pwm_ch1"] = msg.servo1_raw
-                        data["pwm_ch3"] = msg.servo3_raw
+                        data["pwm_ch7"] = msg.servo7_raw
+                        data["pwm_ch8"] = msg.servo8_raw
                         self.telemetry_received.emit(
                             {"type": "MOTOR_PWM", "data": data}
                         )
